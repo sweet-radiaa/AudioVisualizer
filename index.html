@@ -10,7 +10,68 @@
     <canvas id="canvas" width="800" height="300"></canvas>
 
     <script>
-        // javascript goes here later!
+        //variables 
+        let audioCtx; // interact 
+        let analyzer; 
+        let data; 
+
+        //select elements 
+        const file = document.getElementById("file"); 
+        const audio = document.getElementById("audio"); 
+        const canvas = document.getElementById("canvas"); 
+        const ctx = canvas.getContext("2d"); 
+
+        //play the audio 
+        file.onchange = () => { 
+            if (!file.files.length) return; 
+            audio.src = URL.createObjectURL(file.files[0]); 
+        };
+
+        //The function that let us convert the audio into numbers. We split the audio into 64 bins, 
+        //each one can get a value between 0 and 255
+        audio.onplay = () => { 
+            if (!audioCtx) { // make sure everything is only initialized once
+                audioCtx = new AudioContext(); 
+                const source = audioCtx.createMediaElementSource(audio); 
+                analyzer = audioCtx.createAnalyser();
+
+                source.connect(analyzer); 
+                analyzer.connect(audioCtx.destination); 
+
+                analyzer.fftSize = 128; 
+
+                data = new Uint8Array(analyzer.frequencyBinCount); 
+
+                draw();
+            }
+        audioCtx.resume();
+        };
+
+        //
+        function draw() { 
+            analyzer.getByteFrequencyData(data);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+            const barWidth = canvas.width / data.length; 
+
+            //ctx.fillStyle = "#780000" ;
+
+            for (let i = 0; i < data.length; i++) { 
+                const height = data[i];
+
+                ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 10%, 10%)`;
+
+                ctx.fillRect(
+                    i * barWidth,
+                    canvas.height - height,
+                    barWidth - 1,
+                    height
+                ); 
+            }
+            requestAnimationFrame(draw);
+        }
+
     </script>
 </body>
 </html>
