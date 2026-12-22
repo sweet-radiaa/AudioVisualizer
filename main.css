@@ -1,0 +1,19 @@
+
+grenze-gotisch-font {
+  font-family: "Grenze Gotisch", serif;
+  font-optical-sizing: auto;
+  font-weight: 200;
+  font-style: normal;
+}
+
+body{
+    h1{
+        color:#003049;
+    }
+    font-family: "Grenze Gotisch", serif;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    margin: 50px; 
+    background-color: #669bbc;
+}

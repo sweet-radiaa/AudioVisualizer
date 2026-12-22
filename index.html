@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@100..900&display=swap');
+    </style>
+
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
+    <link rel="stylesheet" href="main.css">
+
 </head>
 <body>
+    <h1>Try to add and audio to see the magic! </h1>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
     <canvas id="canvas" width="800" height="300"></canvas>
@@ -21,15 +28,66 @@
         const canvas = document.getElementById("canvas"); 
         const ctx = canvas.getContext("2d"); 
 
+        //HEARTS COLORS 
+        const heartC = [
+            "#c1121",
+            "#780000"
+        ]
+
+        //CREATE AND PLACE PARTICLES
+        const particles =[];
+        for (let i = 0; i < 124; i++) {
+            particles.push({
+                x: Math.random()* canvas.width, 
+                y: Math.random()* canvas.height,
+                size: Math.random() * 5+5, 
+                color: heartC[
+                     Math.floor(Math.random()*heartC.length)
+                ]
+             })
+        }
+
+        //DRAW HEARTS
+        function drawHeart(x, y, size, color ){
+            ctx.beginPath();
+            ctx.moveTo(x, y + size *0.3);
+            //left
+            ctx.bezierCurveTo(
+                x-size,
+                y-size *0.5,
+                x-size*0.5,
+                y-size,
+                x,
+                y-size *0.4
+            );
+
+            //right
+            ctx.bezierCurveTo(
+                x+size*0.5,
+                y-size,
+                x+size,
+                y-size*0.5,
+                x,
+                y+size *0.3
+            );
+
+            ctx.closePath();
+
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+
         //play the audio 
         file.onchange = () => { 
             if (!file.files.length) return; 
             audio.src = URL.createObjectURL(file.files[0]); 
         };
 
+        audio.onplay = () => { 
+            
         //The function that let us convert the audio into numbers. We split the audio into 64 bins, 
         //each one can get a value between 0 and 255
-        audio.onplay = () => { 
             if (!audioCtx) { // make sure everything is only initialized once
                 audioCtx = new AudioContext(); 
                 const source = audioCtx.createMediaElementSource(audio); 
@@ -38,39 +96,61 @@
                 source.connect(analyzer); 
                 analyzer.connect(audioCtx.destination); 
 
-                analyzer.fftSize = 128; 
+                analyzer.fftSize = 256; 
+                analyzer.smoothingTimeConstant = 0.9;
 
                 data = new Uint8Array(analyzer.frequencyBinCount); 
 
-                draw();
+                bisDraw();
             }
         audioCtx.resume();
         };
 
-        //
-        function draw() { 
+        //Draw particles
+        function bisDraw(){
             analyzer.getByteFrequencyData(data);
-
             ctx.clearRect(0, 0, canvas.width, canvas.height); 
 
-            const barWidth = canvas.width / data.length; 
+            particles.forEach((particle, i )=> {
+                const amplitude = data[i % data.lenght]/ 255;
+                const newSize = particle.size * (0.7 + amplitude *2);
 
-            //ctx.fillStyle = "#780000" ;
+                drawHeart(
+                    particle.x,
+                    particle.y,
+                    newSize,
+                    particle.color
+                );
+            })
 
-            for (let i = 0; i < data.length; i++) { 
-                const height = data[i];
-
-                ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 10%, 10%)`;
-
-                ctx.fillRect(
-                    i * barWidth,
-                    canvas.height - height,
-                    barWidth - 1,
-                    height
-                ); 
-            }
-            requestAnimationFrame(draw);
+            requestAnimationFrame(bisDraw);
         }
+        
+        //Draw bars (original fonction) 
+        //function draw() {
+            //analyzer.getByteTimeDomainData(data);
+
+            //ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+            //const barWidth = canvas.width / data.length; 
+
+            //ctx.fillStyle = "#780000";
+
+    
+            //for (let i = 0; i < data.length; i++) { 
+                //const height = (data[i] / 255) * canvas.height;
+                
+                //ctx.fillStyle = `hsl(${i / data.length * 300 + 5}, 50%, 60%)`;
+
+                //ctx.fillRect(
+                  // i * barWidth,
+                   // canvas.height - height,
+                   // barWidth - 1,
+                   // height
+                //); 
+            //}
+            ///requestAnimationFrame(draw);
+        //}
 
     </script>
 </body>
