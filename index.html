@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@100..900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Corinthia:wght@400;700&display=swap');
     </style>
 
     <meta charset="UTF-8">
@@ -11,7 +11,7 @@
 
 </head>
 <body>
-    <h1>Try to add and audio to see the magic! </h1>
+    <h1>Add your favorite love song! </h1>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
     <canvas id="canvas" width="800" height="300"></canvas>
@@ -26,17 +26,23 @@
         const file = document.getElementById("file"); 
         const audio = document.getElementById("audio"); 
         const canvas = document.getElementById("canvas"); 
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
         const ctx = canvas.getContext("2d"); 
 
         //HEARTS COLORS 
         const heartC = [
+            "#f49cbb",
+            "#f26a8d",
+            "#dd2d4a",
+            "#880d1e",
             "#c1121",
             "#780000"
         ]
 
         //CREATE AND PLACE PARTICLES
         const particles =[];
-        for (let i = 0; i < 124; i++) {
+        for (let i = 0; i < 300; i++) {
             particles.push({
                 x: Math.random()* canvas.width, 
                 y: Math.random()* canvas.height,
@@ -97,7 +103,7 @@
                 analyzer.connect(audioCtx.destination); 
 
                 analyzer.fftSize = 256; 
-                analyzer.smoothingTimeConstant = 0.9;
+                analyzer.smoothingTimeConstant = 0.1;
 
                 data = new Uint8Array(analyzer.frequencyBinCount); 
 
@@ -112,8 +118,8 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height); 
 
             particles.forEach((particle, i )=> {
-                const amplitude = data[i % data.lenght]/ 255;
-                const newSize = particle.size * (0.7 + amplitude *2);
+                const amplitude = data[i % data.length]/ 255;
+                const newSize = particle.size * (0.2 + Math.pow(amplitude, 2) *10);
 
                 drawHeart(
                     particle.x,
@@ -126,7 +132,7 @@
             requestAnimationFrame(bisDraw);
         }
         
-        //Draw bars (original fonction) 
+        //Draw bars (original function) 
         //function draw() {
             //analyzer.getByteTimeDomainData(data);
 
